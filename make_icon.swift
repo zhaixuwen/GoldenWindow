@@ -56,12 +56,12 @@ func makeIcon(pixelSize: Int) -> CGImage {
     ctx.setLineJoin(.round)
     ctx.stroke(CGRect(x: rx, y: ry, width: rw, height: rh))
 
-    let spiral = CGMutablePath()
-    var first = true
+    // 收集每一段螺旋弧线（及其所在正方形边长），供后续按边长渐变线宽
+    var arcs: [(path: CGPath, side: CGFloat)] = []
     ctx.setStrokeColor(rgb(0.97, 0.80, 0.45, 0.20))
     ctx.setLineWidth(3)
     var guardCount = 0
-    while min(rw, rh) > 1.2 && guardCount < 30 {
+    while min(rw, rh) >= 28 && guardCount < 30 {
         guardCount += 1
         var square: CGRect
         var center: CGPoint
@@ -88,28 +88,27 @@ func makeIcon(pixelSize: Int) -> CGImage {
         ctx.stroke(square)
         let arc = CGMutablePath()
         arc.addArc(center: center, radius: square.width, startAngle: a0, endAngle: a1, clockwise: true)
-        if first {
-            spiral.addPath(arc)
-            first = false
-        } else {
-            spiral.addPath(arc)
-        }
+        arcs.append((arc, square.width))
     }
 
-    // 螺旋主线：金色渐变、粗描边
-    ctx.saveGState()
-    ctx.addPath(platePath)
-    ctx.clip()
-    ctx.addPath(spiral)
-    ctx.setLineWidth(34)
-    ctx.setLineCap(.round)
-    ctx.setLineJoin(.round)
-    ctx.replacePathWithStrokedPath()
-    ctx.clip()
+    // 螺旋主线：金色渐变；线宽随正方形边长逐圈收细（首尾同为平头，衔接处切线连续，不会堆出圆疙瘩）
     let gold = CGGradient(colorsSpace: cs,
                           colors: [rgb(1.0, 0.90, 0.60), rgb(0.98, 0.76, 0.34), rgb(0.78, 0.52, 0.16)] as CFArray,
                           locations: [0.0, 0.5, 1.0])!
-    ctx.drawLinearGradient(gold, start: CGPoint(x: 232, y: 686), end: CGPoint(x: 792, y: 338), options: [])
+    ctx.saveGState()
+    ctx.addPath(platePath)
+    ctx.clip()
+    for (arc, side) in arcs {
+        let width = min(30.0, max(6.0, side * 0.20))
+        ctx.saveGState()
+        ctx.addPath(arc)
+        ctx.setLineWidth(width)
+        ctx.setLineCap(.butt)
+        ctx.replacePathWithStrokedPath()
+        ctx.clip()
+        ctx.drawLinearGradient(gold, start: CGPoint(x: 232, y: 686), end: CGPoint(x: 792, y: 338), options: [])
+        ctx.restoreGState()
+    }
     ctx.restoreGState()
 
     ctx.restoreGState()

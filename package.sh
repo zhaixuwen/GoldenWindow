@@ -20,5 +20,10 @@ hdiutil create -volname "GoldenWindow" -srcfolder "$STAGE" -ov -format UDZO \
        "dist/GoldenWindow-$VERSION.dmg" >/dev/null
 rm -rf "$STAGE"
 
+# 校验文件
+(cd dist && shasum -a 256 "GoldenWindow-$VERSION.dmg" "GoldenWindow-$VERSION.zip" > SHA256SUMS.txt)
+
 echo "分发文件已生成："
 ls -lh dist
+echo "SHA256SUMS.txt:"
+cat dist/SHA256SUMS.txt

@@ -25,7 +25,7 @@
 
 ## 安装
 
-1. 从 [Releases](https://github.com/zhaixuwen/GoldenWindow/releases/latest) 下载 `GoldenWindow-1.0.0.dmg`（或 `.zip`），把 App 拖进「Applications」
+1. 从 [Releases](https://github.com/zhaixuwen/GoldenWindow/releases/latest) 下载 `GoldenWindow-1.0.0.dmg`（首选）或 `.zip`，把 App 拖进「Applications」。GitHub Release 会自动附带源码压缩包（Source code.zip / .tar.gz）和 `SHA256SUMS.txt` 校验文件
 2. 首次打开需绕过 Gatekeeper（当前为 ad-hoc 签名）：右键 →「打开」；macOS 15+ 到 系统设置 → 隐私与安全性 → 点「仍要打开」
 3. 按提示授予「辅助功能」权限（系统设置 → 隐私与安全性 → 辅助功能 → 勾选 GoldenWindow），授权后建议重启一次 App
 

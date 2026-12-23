@@ -24,3 +24,4 @@ jobs:
           files: |
             dist/*.dmg
             dist/*.zip
+            dist/SHA256SUMS.txt
