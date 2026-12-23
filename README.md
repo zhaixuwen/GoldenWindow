@@ -44,7 +44,7 @@
 
 适用于 macOS 13 及以上，Apple Silicon（M 系列）和 Intel 芯片 Mac 都可以使用。
 
-1. 打开 [Releases](https://github.com/zhaixuwen/GoldenWindow/releases/latest)，下载 `GoldenWindow-1.0.0.dmg`（也可以下载 `.zip`）
+1. 打开 [Releases](https://github.com/zhaixuwen/GoldenWindow/releases/latest)，下载 `GoldenWindow-1.0.1.dmg`（也可以下载 `.zip`）
 2. 打开 DMG，把 **GoldenWindow** 拖进「应用程序（Applications）」文件夹
 3. **首次打开**：由于本应用没有购买 Apple 开发者签名，系统会拦截一次
    - macOS 14 及更早：在「应用程序」里右键点击 GoldenWindow → 打开 → 再点「打开」
@@ -56,7 +56,7 @@
 
 ## 使用
 
-启动后，菜单栏右侧会出现 ◫ 图标（没有 Dock 图标、没有主窗口），点它打开菜单：
+启动后，菜单栏右侧会出现 ◫ 图标（没有 Dock 图标、没有主窗口），点它打开菜单。界面语言默认跟随系统（简体中文 / English，其他语言回落到 English），也可以在菜单的「语言」里手动切换。
 
 | 菜单项 | 说明 |
 | --- | --- |
@@ -64,6 +64,7 @@
 | **调整为黄金比例** `⌥⌘G` | 把当前前台窗口调整为黄金比例 |
 | **自动调整（打开窗口 / 手动缩放后）** | 勾选后持续生效，状态会被记住；再点一次取消 |
 | **缩放方式** | 切换上面提到的三种计算方式 |
+| **语言** | 跟随系统 / 简体中文 / English，立即生效并记住选择 |
 | **打开辅助功能授权设置…** | 跳转到系统设置授予权限 |
 | **退出** | 关闭 GoldenWindow |
 

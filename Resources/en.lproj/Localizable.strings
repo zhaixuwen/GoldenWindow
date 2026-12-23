@@ -1,0 +1,22 @@
+/* GoldenWindow — English (base development language) */
+
+"app.name" = "GoldenWindow";
+"info.initial" = "Golden Ratio  φ ≈ 1.618";
+"info.no_permission" = "⚠︎ Accessibility permission required (use the menu below to open Settings)";
+"info.no_window" = "No frontmost window found";
+"info.window" = "Window";
+"info.auto_tag" = " · auto on";
+"info.line" = "%@ · %.0f×%.0f · current %.3f → target 1.618%@";
+
+"menu.adjust" = "Snap Window to Golden Ratio";
+"menu.auto" = "Auto-adjust (new windows / manual resize)";
+"menu.mode" = "Resize Mode";
+"menu.language" = "Language";
+"menu.accessibility" = "Open Accessibility Settings…";
+"menu.quit" = "Quit GoldenWindow";
+
+"mode.area" = "Keep area (around center)";
+"mode.height" = "Keep height, change width";
+"mode.width" = "Keep width, change height";
+
+"language.system" = "Follow System";

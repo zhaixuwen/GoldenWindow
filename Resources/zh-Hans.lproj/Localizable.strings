@@ -1,0 +1,22 @@
+/* GoldenWindow — 简体中文 */
+
+"app.name" = "黄金比例窗口";
+"info.initial" = "黄金比例  φ ≈ 1.618";
+"info.no_permission" = "⚠︎ 需要「辅助功能」权限（点下方菜单打开设置）";
+"info.no_window" = "未找到前台窗口";
+"info.window" = "窗口";
+"info.auto_tag" = " · 自动开";
+"info.line" = "%@ · %.0f×%.0f · 当前 %.3f → 目标 1.618%@";
+
+"menu.adjust" = "调整为黄金比例";
+"menu.auto" = "自动调整（打开窗口 / 手动缩放后）";
+"menu.mode" = "缩放方式";
+"menu.language" = "语言";
+"menu.accessibility" = "打开辅助功能授权设置…";
+"menu.quit" = "退出";
+
+"mode.area" = "面积不变（围绕中心）";
+"mode.height" = "高度不变，改宽度";
+"mode.width" = "宽度不变，改高度";
+
+"language.system" = "跟随系统";

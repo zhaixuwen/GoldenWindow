@@ -11,6 +11,47 @@ let phi: CGFloat = (1.0 + 5.0.squareRoot()) / 2.0
 
 let goldenHotKeySignature: OSType = 0x474C4457 // 'GLDW'
 
+// MARK: - 多语言
+
+/// 界面语言：跟随系统（默认），或在菜单里手动指定。文案位于 Resources/{en,zh-Hans}.lproj/Localizable.strings
+enum AppLanguage: String, CaseIterable {
+    case system
+    case zhHans = "zh-Hans"
+    case en
+
+    var title: String {
+        switch self {
+        case .system: return L("language.system")
+        case .zhHans: return "简体中文"
+        case .en: return "English"
+        }
+    }
+}
+
+var appLanguage: AppLanguage {
+    get { AppLanguage(rawValue: UserDefaults.standard.string(forKey: "language") ?? "") ?? .system }
+    set { UserDefaults.standard.set(newValue.rawValue, forKey: "language") }
+}
+
+func localizedBundle(for lang: AppLanguage) -> Bundle {
+    let code: String
+    switch lang {
+    case .system: return Bundle.main   // 按系统首选语言自动选择，缺失时回落到开发语言 en
+    case .zhHans: code = "zh-Hans"
+    case .en: code = "en"
+    }
+    if let path = Bundle.main.path(forResource: code, ofType: "lproj"),
+       let bundle = Bundle(path: path) {
+        return bundle
+    }
+    return Bundle.main
+}
+
+/// 取本地化文案，例如 L("menu.adjust")
+func L(_ key: String) -> String {
+    localizedBundle(for: appLanguage).localizedString(forKey: key, value: nil, table: "Localizable")
+}
+
 enum ResizeMode: String {
     case area   // 面积不变，围绕原中心缩放
     case height // 高度不变，只改宽度
@@ -18,9 +59,9 @@ enum ResizeMode: String {
 
     var title: String {
         switch self {
-        case .area:   return "面积不变（围绕中心）"
-        case .height: return "高度不变，改宽度"
-        case .width:  return "宽度不变，改高度"
+        case .area:   return L("mode.area")
+        case .height: return L("mode.height")
+        case .width:  return L("mode.width")
         }
     }
 }
@@ -186,6 +227,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     var menu: NSMenu!
     var infoItem: NSMenuItem!
     var modeItems: [ResizeMode: NSMenuItem] = [:]
+    var languageItems: [AppLanguage: NSMenuItem] = [:]
     var autoItem: NSMenuItem!
     var hotKeyRef: EventHotKeyRef?
     var handlerRef: EventHandlerRef?
@@ -211,55 +253,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = statusItem.button {
-            button.image = NSImage(systemSymbolName: "aspectratio", accessibilityDescription: "黄金比例窗口")
+            button.image = NSImage(systemSymbolName: "aspectratio", accessibilityDescription: L("app.name"))
             button.image?.isTemplate = true
         }
 
-        menu = NSMenu()
-        menu.delegate = self
-        menu.autoenablesItems = false
-
-        infoItem = NSMenuItem(title: "黄金比例  φ ≈ 1.618", action: nil, keyEquivalent: "")
-        infoItem.isEnabled = false
-        menu.addItem(infoItem)
-        menu.addItem(.separator())
-
-        let adjustItem = NSMenuItem(title: "调整为黄金比例", action: #selector(adjustAction), keyEquivalent: "g")
-        adjustItem.keyEquivalentModifierMask = [.option, .command]
-        adjustItem.target = self
-        menu.addItem(adjustItem)
-
-        autoItem = NSMenuItem(title: "自动调整（打开窗口 / 手动缩放后）", action: #selector(toggleAutoAction), keyEquivalent: "")
-        autoItem.target = self
-        menu.addItem(autoItem)
-
-        let modeParent = NSMenuItem(title: "缩放方式", action: nil, keyEquivalent: "")
-        let modeMenu = NSMenu()
-        for m in [ResizeMode.area, .height, .width] {
-            let item = NSMenuItem(title: m.title, action: #selector(modeAction(_:)), keyEquivalent: "")
-            item.target = self
-            item.representedObject = m.rawValue
-            modeMenu.addItem(item)
-            modeItems[m] = item
-        }
-        modeParent.submenu = modeMenu
-        menu.addItem(modeParent)
-
-        menu.addItem(.separator())
-
-        let authItem = NSMenuItem(title: "打开辅助功能授权设置…", action: #selector(openAccessibilitySettings), keyEquivalent: "")
-        authItem.target = self
-        menu.addItem(authItem)
-
-        let quitItem = NSMenuItem(title: "退出", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        quitItem.target = NSApp
-        menu.addItem(quitItem)
-
-        statusItem.menu = menu
+        buildMenu()
 
         registerHotKey()
-        refreshModeCheckmarks()
-        refreshAutoCheckmark()
 
         // 监听 App 启动/退出，用于挂 AX 观察者
         let nc = NSWorkspace.shared.notificationCenter
@@ -279,36 +279,108 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     // MARK: 菜单
 
+    /// 按当前语言重建整个菜单（切换语言时调用）。
+    func buildMenu() {
+        let m = NSMenu()
+        m.delegate = self
+        m.autoenablesItems = false
+
+        infoItem = NSMenuItem(title: L("info.initial"), action: nil, keyEquivalent: "")
+        infoItem.isEnabled = false
+        m.addItem(infoItem)
+        m.addItem(.separator())
+
+        let adjustItem = NSMenuItem(title: L("menu.adjust"), action: #selector(adjustAction), keyEquivalent: "g")
+        adjustItem.keyEquivalentModifierMask = [.option, .command]
+        adjustItem.target = self
+        m.addItem(adjustItem)
+
+        autoItem = NSMenuItem(title: L("menu.auto"), action: #selector(toggleAutoAction), keyEquivalent: "")
+        autoItem.target = self
+        m.addItem(autoItem)
+
+        let modeParent = NSMenuItem(title: L("menu.mode"), action: nil, keyEquivalent: "")
+        let modeMenu = NSMenu()
+        modeItems = [:]
+        for rm in [ResizeMode.area, .height, .width] {
+            let item = NSMenuItem(title: rm.title, action: #selector(modeAction(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = rm.rawValue
+            modeMenu.addItem(item)
+            modeItems[rm] = item
+        }
+        modeParent.submenu = modeMenu
+        m.addItem(modeParent)
+
+        let langParent = NSMenuItem(title: L("menu.language"), action: nil, keyEquivalent: "")
+        let langMenu = NSMenu()
+        languageItems = [:]
+        for lang in AppLanguage.allCases {
+            let item = NSMenuItem(title: lang.title, action: #selector(languageAction(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = lang.rawValue
+            langMenu.addItem(item)
+            languageItems[lang] = item
+        }
+        langParent.submenu = langMenu
+        m.addItem(langParent)
+
+        m.addItem(.separator())
+
+        let authItem = NSMenuItem(title: L("menu.accessibility"), action: #selector(openAccessibilitySettings), keyEquivalent: "")
+        authItem.target = self
+        m.addItem(authItem)
+
+        let quitItem = NSMenuItem(title: L("menu.quit"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        quitItem.target = NSApp
+        m.addItem(quitItem)
+
+        menu = m
+        statusItem.menu = m
+        statusItem.button?.image?.accessibilityDescription = L("app.name")
+
+        refreshModeCheckmarks()
+        refreshAutoCheckmark()
+        refreshLanguageCheckmarks()
+    }
+
     func menuNeedsUpdate(_ menu: NSMenu) {
         refreshModeCheckmarks()
         refreshAutoCheckmark()
+        refreshLanguageCheckmarks()
         guard AXIsProcessTrusted() else {
-            infoItem.title = "⚠︎ 需要「辅助功能」权限（点下方菜单打开设置）"
+            infoItem.title = L("info.no_permission")
             return
         }
         guard let app = NSWorkspace.shared.frontmostApplication,
               let win = focusedWindow(of: app),
               let size = axSize(win) else {
-            infoItem.title = "未找到前台窗口"
+            infoItem.title = L("info.no_window")
             return
         }
         let long = max(size.width, size.height)
         let short = min(size.width, size.height)
         let current = short > 0 ? long / short : 0
-        let name = app.localizedName ?? "窗口"
-        let autoTag = autoEnabled ? " · 自动开" : ""
-        infoItem.title = String(format: "%@ · %.0f×%.0f · 当前 %.3f → 目标 1.618%@",
+        let name = app.localizedName ?? L("info.window")
+        let autoTag = autoEnabled ? L("info.auto_tag") : ""
+        infoItem.title = String(format: L("info.line"),
                                 name, size.width, size.height, current, autoTag)
     }
 
     func refreshModeCheckmarks() {
-        for (m, item) in modeItems {
-            item.state = (m == mode) ? .on : .off
+        for (rm, item) in modeItems {
+            item.state = (rm == mode) ? .on : .off
         }
     }
 
     func refreshAutoCheckmark() {
         autoItem?.state = autoEnabled ? .on : .off
+    }
+
+    func refreshLanguageCheckmarks() {
+        for (lang, item) in languageItems {
+            item.state = (lang == appLanguage) ? .on : .off
+        }
     }
 
     func focusedWindow(of app: NSRunningApplication) -> AXUIElement? {
@@ -333,6 +405,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
               let m = ResizeMode(rawValue: raw) else { return }
         mode = m
         refreshModeCheckmarks()
+    }
+
+    @objc func languageAction(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String,
+              let lang = AppLanguage(rawValue: raw) else { return }
+        appLanguage = lang
+        buildMenu()
     }
 
     @objc func toggleAutoAction() {

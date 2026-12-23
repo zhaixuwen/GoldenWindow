@@ -7,7 +7,8 @@
 | 文件 | 说明 |
 | --- | --- |
 | `GoldenWindow.swift` | 全部应用逻辑：菜单栏 UI、窗口几何计算、辅助功能权限、Carbon 全局热键、自动调整（AXObserver + 去抖） |
-| `Info.plist` | Bundle 元数据；版本号在 `CFBundleShortVersionString` 维护，也是打包文件名的来源 |
+| `Info.plist` | Bundle 元数据；版本号在 `CFBundleShortVersionString` 维护，也是打包文件名的来源；开发语言为 `en` |
+| `Resources/{en,zh-Hans}.lproj/` | 多语言资源：`Localizable.strings`（界面文案）和 `InfoPlist.strings`（应用显示名），由 `build.sh` 复制进 App 包 |
 | `make_icon.swift` | 用 CoreGraphics 生成 1024 设计稿图标，输出 `AppIcon.iconset/` |
 | `build.sh` | 生成图标 → 编译 arm64/x86_64 → `lipo` 合成通用二进制 → ad-hoc 签名 |
 | `package.sh` | 调用 `build.sh`，生成 `dist/*.dmg`、`dist/*.zip` 和 `dist/SHA256SUMS.txt` |
@@ -32,6 +33,14 @@ open build/GoldenWindow.app
 - 只处理 `AXStandardWindow` 子角色、非全屏、未最小化、且 `AXSize` 可写的窗口
 - 自动调整：对每个 App 挂 `AXObserver`，监听 `kAXWindowCreatedNotification`（App 元素）与 `kAXWindowResizedNotification`（窗口元素，用私有符号 `_AXUIElementGetWindow` 取 CGWindowID 做键）；缩放通知去抖 0.6 秒；自己设置尺寸后 0.8 秒内忽略缩放通知，比例误差 < 1% 直接跳过，避免自我触发循环
 - 全局热键使用 Carbon `RegisterEventHotKey`（`⌥⌘G`）；应用为 `LSUIElement`，无 Dock 图标
+
+## 多语言
+
+- 界面文案全部通过 `L("key")` 读取，不要硬编码字符串；新增文案时同时往 `Resources/en.lproj/Localizable.strings` 和 `Resources/zh-Hans.lproj/Localizable.strings` 添加同名 key（`plutil -lint Resources/*.lproj/*.strings` 可校验格式）
+- 默认跟随系统语言：`Bundle.main` 按 `preferredLocalizations` 选 `zh-Hans` 或 `en`，其他语言回落到开发语言 `en`
+- 菜单「语言」可在「跟随系统 / 简体中文 / English」间切换，存 `UserDefaults` 的 `language`，切换后 `buildMenu()` 重建菜单
+- 测试英文界面：菜单里选 English；或命令行 `open -a build/GoldenWindow.app --args -AppleLanguages '(en)'`（需先删除 `language` 偏好）
+- 新增语言：加 `Resources/<code>.lproj/Localizable.strings` 并在 `AppLanguage` 中加一个 case，`build.sh` 里把新 lproj 加进复制列表
 
 ## 发布新版本
 

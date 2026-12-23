@@ -16,6 +16,9 @@ swift make_icon.swift AppIcon.iconset >/dev/null
 iconutil -c icns AppIcon.iconset -o AppIcon.icns
 cp AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 
+# 1.5 多语言资源（en.lproj / zh-Hans.lproj）
+cp -R Resources/en.lproj Resources/zh-Hans.lproj "$APP/Contents/Resources/"
+
 # 2. 编译 arm64 与 x86_64，再合并为通用二进制
 swiftc -O -swift-version 5 -target arm64-apple-macos13.0  $FW "$SRC" -o build/obj/GoldenWindow-arm64
 swiftc -O -swift-version 5 -target x86_64-apple-macos13.0 $FW "$SRC" -o build/obj/GoldenWindow-x86_64

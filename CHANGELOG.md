@@ -2,6 +2,18 @@
 
 本项目遵循 [语义化版本](https://semver.org/lang/zh-CN/)（`主版本.次版本.修订号`）。
 
+## [1.0.1] - 2026-12-23
+
+### 新增
+
+- 应用界面多语言：简体中文 / English，默认跟随系统语言（其他语言回落 English）
+- 菜单新增「语言 / Language」子菜单，可随时切换并记住选择
+- 应用显示名随语言本地化（Finder / 辅助功能列表显示 GoldenWindow 或 黄金比例窗口）
+
+### 文档
+
+- 英文 README（`README.en.md`）与英文官网（`/en/`）同步更新为英文菜单名称，官网中英文页可互相切换
+
 ## [1.0.0] - 2026-12-23
 
 ### 新增
@@ -15,4 +27,5 @@
 - `package.sh` 生成 DMG / ZIP 安装包和 `SHA256SUMS.txt` 校验文件
 - `CONTRIBUTING.md` 收录开发、构建、发布与签名公证说明
 
+[1.0.1]: https://github.com/zhaixuwen/GoldenWindow/releases/tag/v1.0.1
 [1.0.0]: https://github.com/zhaixuwen/GoldenWindow/releases/tag/v1.0.0

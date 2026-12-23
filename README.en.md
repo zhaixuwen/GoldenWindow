@@ -18,7 +18,7 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-> The in-app menu is currently in Chinese; each menu item is explained in the table below.
+> The app follows your system language automatically (English or Simplified Chinese; other languages fall back to English), and you can switch language anytime from **Language** in the menu.
 
 ## What it does
 
@@ -46,12 +46,12 @@ The window keeps its center, never crosses the menu bar or the Dock, and shrinks
 
 Requires macOS 13 or later. Works on both Apple Silicon (M-series) and Intel Macs.
 
-1. Open [Releases](https://github.com/zhaixuwen/GoldenWindow/releases/latest) and download `GoldenWindow-1.0.0.dmg` (or `.zip`)
+1. Open [Releases](https://github.com/zhaixuwen/GoldenWindow/releases/latest) and download `GoldenWindow-1.0.1.dmg` (or `.zip`)
 2. Open the DMG and drag **GoldenWindow** into the Applications folder
 3. **First launch**: the app is not signed with a paid Apple Developer certificate, so macOS will block it once
    - macOS 14 and earlier: right-click GoldenWindow in Applications → Open → Open again
    - macOS 15 and later: double-click once, then go to **System Settings → Privacy & Security**, scroll down to GoldenWindow and click **Open Anyway**
-4. **Grant permission**: on first launch a prompt appears; click "Open System Settings" and tick **GoldenWindow** under **Privacy & Security → Accessibility**. If no prompt appears, click the ◫ menu bar icon → "打开辅助功能授权设置…" (Open Accessibility settings)
+4. **Grant permission**: on first launch a prompt appears; click "Open System Settings" and tick **GoldenWindow** under **Privacy & Security → Accessibility**. If no prompt appears, click the ◫ menu bar icon → **Open Accessibility Settings…**
 5. After granting permission, quit from the ◫ menu and reopen the app once
 
 > Use the `SHA256SUMS.txt` attached to the Release to verify your download.
@@ -60,18 +60,19 @@ Requires macOS 13 or later. Works on both Apple Silicon (M-series) and Intel Mac
 
 After launch you'll see a ◫ icon on the right side of the menu bar (no Dock icon, no main window). Click it to open the menu:
 
-| Menu item (as shown in app) | Description |
+| Menu item | Description |
 | --- | --- |
-| Status line at top | Shows the frontmost window's app, size and current ratio, e.g. `Safari · 1400×900 · 当前 1.556 → 目标 1.618` |
-| **调整为黄金比例** `⌥⌘G` | Snap the frontmost window to the golden ratio |
-| **自动调整（打开窗口 / 手动缩放后）** | Toggle auto-adjust (on new windows / after manual resize); stays enabled across launches, click again to turn off |
-| **缩放方式** | Choose one of the three resize modes above |
-| **打开辅助功能授权设置…** | Jump to System Settings to grant Accessibility permission |
-| **退出** | Quit GoldenWindow |
+| Status line at top | Shows the frontmost window's app, size and current ratio, e.g. `Safari · 1400×900 · current 1.556 → target 1.618` |
+| **Snap Window to Golden Ratio** `⌥⌘G` | Snap the frontmost window to the golden ratio |
+| **Auto-adjust (new windows / manual resize)** | Toggle auto-adjust (on new windows / after manual resize); stays enabled across launches, click again to turn off |
+| **Resize Mode** | Choose one of the three resize modes above |
+| **Language** | Follow System / 简体中文 / English — takes effect immediately and is remembered |
+| **Open Accessibility Settings…** | Jump to System Settings to grant Accessibility permission |
+| **Quit GoldenWindow** | Quit the app |
 
 ### About auto-adjust
 
-- Uses whichever resize mode is selected under "缩放方式"
+- Uses whichever resize mode is selected under **Resize Mode**
 - Only touches windows **opened after** enabling it and windows **you manually resized**; other existing windows are left alone
 - Windows already at the golden ratio (within 1%) are not re-adjusted
 - Full-screen, Split View, minimized, dialog and panel windows are skipped automatically
@@ -81,7 +82,7 @@ After launch you'll see a ◫ icon on the right side of the menu bar (no Dock ic
 **Why can't some windows be resized?**
 Some apps enforce minimum or maximum sizes, or don't allow external resizing; full-screen and Split View windows can't be resized either. You'll hear a beep when an adjustment fails.
 
-**The status line says "未找到前台窗口" (no frontmost window)?**
+**The status line says "No frontmost window found"?**
 Click the window you want to adjust first so it becomes frontmost, then press `⌥⌘G`.
 
 **It asks for "Accessibility" permission?**
