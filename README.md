@@ -5,6 +5,10 @@
 <h1 align="center">GoldenWindow · 黄金比例窗口</h1>
 
 <p align="center">
+  <strong>简体中文</strong> · <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
   macOS 菜单栏小工具：一键把窗口调整为黄金比例（长边 : 短边 = φ ≈ 1.618），让桌面看起来更舒服。
 </p>
 
