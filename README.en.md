@@ -14,7 +14,7 @@
 
 <p align="center">
   <a href="https://github.com/zhaixuwen/GoldenWindow/releases/latest"><strong>⬇︎ Download latest release</strong></a> ·
-  <a href="https://zhaixuwen.github.io/GoldenWindow/">Website (Chinese)</a> ·
+  <a href="https://zhaixuwen.github.io/GoldenWindow/en/">Website</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
