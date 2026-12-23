@@ -46,7 +46,7 @@ func makeIcon(pixelSize: Int) -> CGImage {
     let W = 560.0
     let H = W / phi
     var rx = (1024.0 - W) / 2
-    let ry = (1024.0 - H) / 2
+    var ry = (1024.0 - H) / 2
     var rw = W
     var rh = H
 
@@ -56,59 +56,69 @@ func makeIcon(pixelSize: Int) -> CGImage {
     ctx.setLineJoin(.round)
     ctx.stroke(CGRect(x: rx, y: ry, width: rw, height: rh))
 
-    // 收集每一段螺旋弧线（及其所在正方形边长），供后续按边长渐变线宽
-    var arcs: [(path: CGPath, side: CGFloat)] = []
+    // 黄金螺旋：按「左 → 上 → 右 → 下」循环切正方形，四段弧在端点处切线连续，拼成一条真正的连续螺旋。
+    // 最内侧几圈的正方形已经小于线宽，继续画只会堆成一团，所以到边长 < 45 就收笔，并以圆头自然结束。
+    let spiral = CGMutablePath()
     ctx.setStrokeColor(rgb(0.97, 0.80, 0.45, 0.20))
     ctx.setLineWidth(3)
+    var phase = 0
     var guardCount = 0
-    while min(rw, rh) >= 28 && guardCount < 30 {
+    while min(rw, rh) > 10 && guardCount < 40 {
         guardCount += 1
+        let side = min(rw, rh)
         var square: CGRect
         var center: CGPoint
         var a0: CGFloat
         var a1: CGFloat
-        if rw >= rh {
-            // 横矩形：切左侧正方形
-            let side = rh
+        switch phase % 4 {
+        case 0: // 左
             square = CGRect(x: rx, y: ry, width: side, height: side)
             center = CGPoint(x: rx + side, y: ry)
             a0 = .pi
             a1 = .pi / 2
             rx += side
             rw -= side
-        } else {
-            // 竖矩形：切上方正方形
-            let side = rw
+        case 1: // 上
             square = CGRect(x: rx, y: ry + rh - side, width: side, height: side)
             center = CGPoint(x: rx, y: ry + rh - side)
             a0 = .pi / 2
             a1 = 0
             rh -= side
+        case 2: // 右
+            square = CGRect(x: rx + rw - side, y: ry, width: side, height: side)
+            center = CGPoint(x: rx + rw - side, y: ry + side)
+            a0 = 0
+            a1 = -.pi / 2
+            rw -= side
+        default: // 下
+            square = CGRect(x: rx, y: ry, width: side, height: side)
+            center = CGPoint(x: rx + side, y: ry + side)
+            a0 = -.pi / 2
+            a1 = -.pi
+            ry += side
+            rh -= side
         }
+        phase += 1
         ctx.stroke(square)
-        let arc = CGMutablePath()
-        arc.addArc(center: center, radius: square.width, startAngle: a0, endAngle: a1, clockwise: true)
-        arcs.append((arc, square.width))
+        if side >= 45 {
+            spiral.addArc(center: center, radius: side, startAngle: a0, endAngle: a1, clockwise: true)
+        }
     }
 
-    // 螺旋主线：金色渐变；线宽随正方形边长逐圈收细（首尾同为平头，衔接处切线连续，不会堆出圆疙瘩）
+    // 螺旋主线：金色渐变、统一粗细 + 圆头，保持上一版的柔和曲线
     let gold = CGGradient(colorsSpace: cs,
                           colors: [rgb(1.0, 0.90, 0.60), rgb(0.98, 0.76, 0.34), rgb(0.78, 0.52, 0.16)] as CFArray,
                           locations: [0.0, 0.5, 1.0])!
     ctx.saveGState()
     ctx.addPath(platePath)
     ctx.clip()
-    for (arc, side) in arcs {
-        let width = min(30.0, max(6.0, side * 0.20))
-        ctx.saveGState()
-        ctx.addPath(arc)
-        ctx.setLineWidth(width)
-        ctx.setLineCap(.butt)
-        ctx.replacePathWithStrokedPath()
-        ctx.clip()
-        ctx.drawLinearGradient(gold, start: CGPoint(x: 232, y: 686), end: CGPoint(x: 792, y: 338), options: [])
-        ctx.restoreGState()
-    }
+    ctx.addPath(spiral)
+    ctx.setLineWidth(34)
+    ctx.setLineCap(.round)
+    ctx.setLineJoin(.round)
+    ctx.replacePathWithStrokedPath()
+    ctx.clip()
+    ctx.drawLinearGradient(gold, start: CGPoint(x: 232, y: 686), end: CGPoint(x: 792, y: 338), options: [])
     ctx.restoreGState()
 
     ctx.restoreGState()
