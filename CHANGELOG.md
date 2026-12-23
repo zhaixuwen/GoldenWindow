@@ -13,5 +13,6 @@
 - 多显示器支持
 - 应用图标（金色黄金矩形与螺旋，螺旋线宽随圈层逐级收细），通用二进制（arm64 + x86_64）
 - `package.sh` 生成 DMG / ZIP 安装包和 `SHA256SUMS.txt` 校验文件
+- `CONTRIBUTING.md` 收录开发、构建、发布与签名公证说明
 
 [1.0.0]: https://github.com/zhaixuwen/GoldenWindow/releases/tag/v1.0.0
