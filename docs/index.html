@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoldenWindow · 黄金比例窗口 — 让每个窗口都恰到好处</title>
+<meta name="description" content="GoldenWindow 是一款 macOS 菜单栏小工具，一键把窗口调整为黄金比例 φ ≈ 1.618，并可在窗口打开或手动缩放后自动校正。">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<style>
+  :root {
+    --bg: #0f0b07;
+    --bg-soft: #1a130c;
+    --card: #1f1710;
+    --line: rgba(246, 205, 130, 0.16);
+    --gold: #f3c56b;
+    --gold-strong: #ffd98a;
+    --gold-deep: #c98b2e;
+    --text: #f4ece0;
+    --muted: #b3a691;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(900px 600px at 80% -10%, rgba(243, 197, 107, 0.14), transparent 60%),
+      radial-gradient(700px 500px at -10% 30%, rgba(201, 139, 46, 0.10), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover { color: var(--gold-strong); }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  nav {
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: saturate(140%) blur(14px);
+    -webkit-backdrop-filter: saturate(140%) blur(14px);
+    background: rgba(15, 11, 7, 0.72);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); letter-spacing: 0.2px; }
+  .brand img { width: 28px; height: 28px; border-radius: 7px; }
+  nav .links { display: flex; gap: 22px; font-size: 14px; }
+  nav .links a { color: var(--muted); }
+  nav .links a:hover { color: var(--gold); }
+
+  header.hero { padding: 88px 0 64px; }
+  .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; }
+  .hero h1 { font-size: clamp(34px, 5vw, 54px); line-height: 1.15; margin: 0 0 18px; letter-spacing: -0.5px; }
+  .hero h1 .phi { color: var(--gold); font-family: "New York", Georgia, serif; font-style: italic; }
+  .hero p.lead { font-size: 18px; color: var(--muted); margin: 0 0 30px; max-width: 520px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 22px; border-radius: 12px; font-weight: 600; font-size: 15px;
+    transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold-strong), var(--gold-deep));
+    color: #221607; box-shadow: 0 8px 26px rgba(201, 139, 46, 0.35);
+  }
+  .btn-primary:hover { color: #221607; transform: translateY(-1px); box-shadow: 0 10px 30px rgba(201, 139, 46, 0.45); }
+  .btn-ghost { border: 1px solid var(--line); color: var(--text); background: rgba(255, 255, 255, 0.02); }
+  .btn-ghost:hover { color: var(--gold); border-color: rgba(243, 197, 107, 0.45); }
+  .meta { margin-top: 18px; font-size: 13px; color: var(--muted); }
+
+  .hero-art { display: flex; justify-content: center; }
+  .hero-art img {
+    width: min(300px, 70vw); aspect-ratio: 1; border-radius: 24%;
+    filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.5));
+  }
+  .spiral-card {
+    position: absolute; margin-top: 220px; margin-left: -190px;
+    width: 170px; padding: 12px; border-radius: 14px;
+    background: rgba(15, 11, 7, 0.88); border: 1px solid var(--line);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    font-size: 12px; color: var(--muted);
+  }
+  .spiral-card strong { color: var(--gold); font-weight: 600; }
+
+  section { padding: 56px 0; }
+  h2 { font-size: clamp(24px, 3vw, 32px); margin: 0 0 10px; letter-spacing: -0.2px; }
+  .sub { color: var(--muted); margin: 0 0 34px; max-width: 640px; }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.015));
+    border: 1px solid var(--line); border-radius: 16px; padding: 24px;
+  }
+  .card .ico { font-size: 22px; margin-bottom: 10px; display: block; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  kbd {
+    display: inline-block; padding: 1px 7px; border-radius: 6px; font-size: 13px;
+    font-family: -apple-system, "SF Mono", Menlo, monospace;
+    background: rgba(243, 197, 107, 0.12); border: 1px solid rgba(243, 197, 107, 0.3); color: var(--gold-strong);
+  }
+
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; counter-reset: step; }
+  .step { position: relative; padding-top: 46px; }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; top: 18px; left: 24px;
+    width: 26px; height: 26px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 13px; font-weight: 700;
+    background: linear-gradient(135deg, var(--gold-strong), var(--gold-deep)); color: #221607;
+  }
+  .step code, .rule code {
+    font-family: "SF Mono", Menlo, monospace; font-size: 13px;
+    background: rgba(255, 255, 255, 0.06); padding: 2px 6px; border-radius: 6px; color: var(--gold-strong);
+  }
+
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .rule h3 { margin: 0 0 8px; font-size: 16px; }
+  .rule p, .rule li { color: var(--muted); font-size: 14.5px; }
+  .rule ul { margin: 0; padding-left: 18px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; font-size: 13px; }
+  td:first-child { color: var(--gold-strong); white-space: nowrap; }
+
+  details {
+    border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin-bottom: 12px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+  details summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: 10px 0 0; font-size: 14.5px; }
+
+  footer {
+    border-top: 1px solid var(--line); padding: 30px 0 46px; color: var(--muted); font-size: 13.5px;
+  }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+  @media (max-width: 860px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+    .hero-art { order: -1; }
+    .spiral-card { display: none; }
+    .features, .steps { grid-template-columns: 1fr; }
+    .rules { grid-template-columns: 1fr; }
+    nav .links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/icon.png" alt="">GoldenWindow</a>
+    <div class="links">
+      <a href="#features">功能</a>
+      <a href="#install">安装</a>
+      <a href="#usage">使用</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/zhaixuwen/GoldenWindow">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>让每个窗口<br>都恰到好处 —— <span class="phi">φ = 1.618</span></h1>
+      <p class="lead">GoldenWindow 是一款 macOS 菜单栏小工具：按一下 <kbd>⌥⌘G</kbd>，把当前窗口调整为黄金比例；开启自动模式后，新窗口打开、手动缩放窗口后都会自动恢复到黄金比例，视觉更舒适。</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/zhaixuwen/GoldenWindow/releases/latest">⬇︎ 下载最新版</a>
+        <a class="btn btn-ghost" href="https://github.com/zhaixuwen/GoldenWindow">查看源码</a>
+      </div>
+      <div class="meta">免费开源 · MIT 许可 · 支持 Apple Silicon 与 Intel · 需要 macOS 13+</div>
+    </div>
+    <div class="hero-art">
+      <img src="assets/icon.png" alt="GoldenWindow 图标">
+      <div class="spiral-card">前台窗口<br><strong>Safari · 1400×900</strong><br>当前 1.556 → 目标 1.618</div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <h2>功能</h2>
+    <p class="sub">长边 : 短边 = φ ≈ 1.618。横屏窗口得到 宽:高 = 1.618:1，竖屏窗口得到 高:宽 = 1.618:1。</p>
+    <div class="features">
+      <div class="card">
+        <span class="ico">⌘</span>
+        <h3>一键黄金比例</h3>
+        <p>随时按下 <kbd>⌥⌘G</kbd>，当前前台窗口立即变为黄金比例，并保持窗口中心不动。</p>
+      </div>
+      <div class="card">
+        <span class="ico">⇄</span>
+        <h3>三种缩放方式</h3>
+        <p>面积不变（围绕中心）、高度不变改宽度、宽度不变改高度，按喜好选择。</p>
+      </div>
+      <div class="card">
+        <span class="ico">✨</span>
+        <h3>自动调整</h3>
+        <p>App 新开窗口时自动设为黄金比例；你手动拖动窗口边缘调整大小、松手约 0.6 秒后自动校正回来。</p>
+      </div>
+      <div class="card">
+        <span class="ico">🖥</span>
+        <h3>多显示器 &amp; 边界保护</h3>
+        <p>自动识别窗口所在的屏幕，结果不会越过菜单栏和 Dock，放不下时等比缩小。</p>
+      </div>
+      <div class="card">
+        <span class="ico">🪶</span>
+        <h3>原生轻量</h3>
+        <p>纯 Swift + AppKit 编写，常驻菜单栏，不占 Dock，无后台轮询，空闲时零开销。</p>
+      </div>
+      <div class="card">
+        <span class="ico">🔒</span>
+        <h3>本地运行</h3>
+        <p>不联网、不收集任何数据，只通过系统辅助功能接口调整窗口尺寸。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>安装</h2>
+    <p class="sub">从 GitHub Releases 下载 <code>GoldenWindow-1.0.0.dmg</code>（或 .zip），约 2 MB。</p>
+    <div class="steps">
+      <div class="card step">
+        <h3>下载并安装</h3>
+        <p>打开 DMG，把 GoldenWindow 拖进「Applications」文件夹。</p>
+      </div>
+      <div class="card step">
+        <h3>首次打开</h3>
+        <p>当前为 ad-hoc 签名，首次打开需右键 →「打开」；macOS 15 及以上请到 系统设置 → 隐私与安全性 → 点「仍要打开」。</p>
+      </div>
+      <div class="card step">
+        <h3>授予辅助功能权限</h3>
+        <p>首次启动会弹窗提示，前往 系统设置 → 隐私与安全性 → 辅助功能，勾选 GoldenWindow。授权后重启一次 App 更稳妥。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="usage">
+  <div class="wrap">
+    <h2>使用</h2>
+    <p class="sub">启动后菜单栏右侧出现 ◫ 图标，点击打开菜单。</p>
+    <div class="rules">
+      <div class="card rule">
+        <h3>快捷键</h3>
+        <table>
+          <tr><th>操作</th><th>说明</th></tr>
+          <tr><td>⌥⌘G</td><td>把当前前台窗口调整为黄金比例</td></tr>
+        </table>
+      </div>
+      <div class="card rule">
+        <h3>菜单项</h3>
+        <ul>
+          <li><strong>调整为黄金比例</strong>：等同快捷键</li>
+          <li><strong>自动调整（打开窗口 / 手动缩放后）</strong>：勾选后持续生效，状态会记住</li>
+          <li><strong>缩放方式</strong>：切换三种计算方式</li>
+          <li><strong>打开辅助功能授权设置…</strong>：跳转到系统设置</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>常见问题</h2>
+    <details>
+      <summary>为什么提示「无法验证开发者」？</summary>
+      <p>目前安装包使用 ad-hoc 签名，没有经过 Apple 公证。首次打开请按「安装」第 2 步操作；之后的更新需要重新在辅助功能列表里勾选（因为签名会变化）。</p>
+    </details>
+    <details>
+      <summary>为什么有的窗口调不了？</summary>
+      <p>个别 App 有最小/最大尺寸限制，或不允许外部修改尺寸；全屏、分屏（Split View）、最小化以及对话框、面板等非标准窗口会被自动跳过。调整失败时菜单栏会响一声提示音。</p>
+    </details>
+    <details>
+      <summary>开启自动调整后，窗口一直在变？</summary>
+      <p>程序会忽略自己设置尺寸触发的系统通知，并且对已经是黄金比例（误差 &lt; 1%）的窗口不再处理，不会来回抖动。若某个 App 表现异常，在菜单里取消勾选「自动调整」即可。</p>
+    </details>
+    <details>
+      <summary>会自动调整我已经打开的窗口吗？</summary>
+      <p>不会。自动模式只处理之后新打开的窗口，以及你手动缩放过尺寸的窗口；已有窗口请用 <kbd>⌥⌘G</kbd> 手动调整。</p>
+    </details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 zhaixuwen · GoldenWindow 基于 MIT 许可证开源</span>
+    <span><a href="https://github.com/zhaixuwen/GoldenWindow">GitHub</a> · <a href="https://github.com/zhaixuwen/GoldenWindow/releases">Releases</a> · <a href="https://github.com/zhaixuwen/GoldenWindow/blob/main/CHANGELOG.md">更新日志</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

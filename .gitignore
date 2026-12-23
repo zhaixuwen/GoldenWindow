@@ -1,0 +1,7 @@
+.DS_Store
+build/
+dist/
+AppIcon.iconset/
+AppIcon.icns
+*.swp
+*~
