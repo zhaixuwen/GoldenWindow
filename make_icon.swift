@@ -57,7 +57,7 @@ func makeIcon(pixelSize: Int) -> CGImage {
     ctx.stroke(CGRect(x: rx, y: ry, width: rw, height: rh))
 
     // 黄金螺旋：按「左 → 上 → 右 → 下」循环切正方形，四段弧在端点处切线连续，拼成一条真正的连续螺旋。
-    // 最内侧几圈的正方形已经小于线宽，继续画只会堆成一团，所以到边长 < 45 就收笔，并以圆头自然结束。
+    // 最内侧几圈的正方形已经小于线宽，继续画只会堆成一团，所以到边长 < 30 就收笔，并以圆头自然结束。
     let spiral = CGMutablePath()
     ctx.setStrokeColor(rgb(0.97, 0.80, 0.45, 0.20))
     ctx.setLineWidth(3)
@@ -100,7 +100,7 @@ func makeIcon(pixelSize: Int) -> CGImage {
         }
         phase += 1
         ctx.stroke(square)
-        if side >= 45 {
+        if side >= 30 {
             spiral.addArc(center: center, radius: side, startAngle: a0, endAngle: a1, clockwise: true)
         }
     }
@@ -113,7 +113,7 @@ func makeIcon(pixelSize: Int) -> CGImage {
     ctx.addPath(platePath)
     ctx.clip()
     ctx.addPath(spiral)
-    ctx.setLineWidth(34)
+    ctx.setLineWidth(26)
     ctx.setLineCap(.round)
     ctx.setLineJoin(.round)
     ctx.replacePathWithStrokedPath()
